@@ -1,0 +1,11 @@
+package com.app.controller;
+import java.util.*; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import org.springframework.web.server.ResponseStatusException; import org.springframework.transaction.annotation.Transactional;
+import com.app.model.*; import com.app.repository.VehicleRepository; import com.app.auth.*;
+@RestController @RequestMapping("/api/service-records") @CrossOrigin(origins={"http://localhost:5173","http://127.0.0.1:5173","http://localhost:5174","http://localhost:4173"})
+public class ServiceRecordController {
+ private final VehicleRepository vehicles;private final UserAccessService access;
+ public ServiceRecordController(VehicleRepository v,UserAccessService a){vehicles=v;access=a;}
+ @GetMapping @Transactional(readOnly=true) public List<Map<String,Object>> getAll(@RequestHeader("X-Auth-Token") String token){AppUser u=access.require(token);List<Vehicle> vs=access.isAdmin(u)?vehicles.findAll():vehicles.findByOwner_Id(u.getId());List<Map<String,Object>> out=new ArrayList<>();for(Vehicle v:vs)for(ServiceRecord s:v.getServiceRecord()){Map<String,Object> m=new LinkedHashMap<>();m.put("serviceId",s.getServiceId());m.put("serviceDate",s.getServiceDate());m.put("serviceType",s.getServiceType());m.put("serviceCost",s.getServiceCost());m.put("nextServiceDate",s.getNextServiceDate());m.put("vehicleId",v.getVehicleId());m.put("vehicleName",v.getVehicleName());m.put("vehicleNumber",v.getVehicleNumber());out.add(m);}return out;}
+ @PostMapping public ResponseEntity<Vehicle> add(@RequestHeader("X-Auth-Token") String token,@RequestBody ServiceRequest r){AppUser u=access.require(token);if(r.vehicleId()==null)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Select a vehicle.");Vehicle v=vehicles.findById(r.vehicleId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Vehicle not found."));access.assertCanAccess(u,v);ServiceRecord s=new ServiceRecord();s.setServiceDate(r.serviceDate());s.setServiceType(r.serviceType());s.setServiceCost(r.serviceCost()==null?0.0:r.serviceCost());s.setNextServiceDate(r.nextServiceDate());v.getServiceRecord().add(s);return ResponseEntity.status(201).body(vehicles.save(v));}
+ public record ServiceRequest(Long vehicleId,String serviceDate,String serviceType,Double serviceCost,String nextServiceDate){}
+}

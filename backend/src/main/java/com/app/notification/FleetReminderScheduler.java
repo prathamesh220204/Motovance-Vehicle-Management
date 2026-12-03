@@ -1,0 +1,12 @@
+package com.app.notification;
+import com.app.model.*; import com.app.repository.VehicleRepository; import org.springframework.scheduling.annotation.Scheduled; import org.springframework.stereotype.Component; import java.time.*; import java.time.temporal.ChronoUnit; import java.util.*;
+@Component public class FleetReminderScheduler {
+ private final VehicleRepository vehicles; private final NotificationRepository notifications; private final com.app.auth.AppUserRepository users; private final MailDeliveryService mail;
+ public FleetReminderScheduler(VehicleRepository v,NotificationRepository n,com.app.auth.AppUserRepository u,MailDeliveryService m){vehicles=v;notifications=n;users=u;mail=m;}
+ @Scheduled(fixedRate=60000) public void scan(){ LocalDate today=LocalDate.now(ZoneId.of("Asia/Kolkata")); for(Vehicle v:vehicles.findAll()){
+  Long owner=v.getOwner()==null?null:v.getOwner().getId(); if(owner==null) continue;
+  if(v.getInsurance()!=null && v.getInsurance().getExpiryDate()!=null) try { LocalDate due=LocalDate.parse(v.getInsurance().getExpiryDate()); long days=ChronoUnit.DAYS.between(today,due); if(days==30||days==7||days==2||days<=0) create(owner,v,"INSURANCE", "Insurance "+(days<0?"expired":"expires soon"), v.getVehicleNumber()+" insurance "+(days<0?"expired on "+due:"expires on "+due+" ("+days+" days left)"),"insurance:"+v.getVehicleId()+":"+due+":"+(days<0?"overdue":days)); }catch(Exception ignored){}
+  for(ServiceRecord s:v.getServiceRecord()) if(s.getNextServiceDate()!=null) try {LocalDate due=LocalDate.parse(s.getNextServiceDate()); long days=ChronoUnit.DAYS.between(today,due); if(days==7||days==2||days==0||days<0) create(owner,v,"SERVICE",days<0?"Service overdue":"Service due soon",v.getVehicleNumber()+" service is "+(days<0?"overdue since "+due:"due on "+due+" ("+days+" days left)"),"service:"+v.getVehicleId()+":"+s.getServiceId()+":"+due+":"+(days<0?"overdue":days));}catch(Exception ignored){}
+ }}
+ private void create(Long owner,Vehicle v,String type,String title,String msg,String key){if(notifications.existsByDedupeKey(key))return; Notification n=new Notification();n.setOwnerUserId(owner);n.setVehicleId(v.getVehicleId());n.setType(type);n.setTitle(title);n.setMessage(msg);n.setDedupeKey(key);notifications.save(n); NotificationSocketConfig.PushHandler.send(owner,"{\"event\":\"notification\"}"); users.findById(owner).ifPresent(user->mail.send(user.getEmail(),"Motovance fleet reminder: "+title,msg+"\nVehicle: "+v.getVehicleNumber()));}
+}

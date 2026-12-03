@@ -1,0 +1,27 @@
+# Java / Maven
+backend/target/
+**/target/
+*.class
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+**/node_modules/
+**/dist/
+
+# IDE / OS
+.metadata/
+**/.metadata/
+.project
+.classpath
+.settings/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets / environment
+.env
+.env.*
+!.env.example
+application-local.properties
