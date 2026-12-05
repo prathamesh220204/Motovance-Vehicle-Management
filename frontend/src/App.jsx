@@ -1,33 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Operations from "./Operations.jsx";
 
-import {
-  LayoutDashboard,
-  CarFront,
-  Plus,
-  Search,
-  Pencil,
-  Trash2,
-  X,
-  ShieldCheck,
-  Wrench,
-  IndianRupee,
-  RefreshCw,
-  LogOut,
-  Bell,
-  ChevronRight,
-  CalendarDays,
-  Gauge,
-  Menu,
-  LockKeyhole,
-  Eye,
-  EyeOff,
-  CircleUserRound,
-  ArrowUpRight,
-  Clock3,
-  CheckCircle2,
-  FileText,
-} from "lucide-react";
+import { L2, FileText } from "lucide-react";
 
 const API_BASE = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"
