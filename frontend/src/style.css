@@ -2625,5 +2625,280 @@ tbody tr:hover {
         opacity: .45
     }
 }
+
 /* Motovance upgrade: authentication and notification centre */
-.auth-links{display:flex;justify-content:space-between;gap:12px;margin-top:15px}.auth-links button{border:0;background:transparent;color:#4169e1;font-size:12px;font-weight:700;padding:4px 0}.notification-list{display:grid;gap:10px}.notification-row{display:flex;align-items:flex-start;gap:14px;padding:17px;border:1px solid #e6ebf2;border-radius:12px;background:#fff}.notification-row.is-read{opacity:.72;background:#fafbfd}.notification-symbol{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:11px;background:#fff0e8;color:#d97706}.notification-symbol.insurance{background:#fff1f1;color:#dc4444}.notification-content{flex:1;min-width:0}.notification-content b{font-size:13px;color:#20324f}.notification-content p{font-size:12px;color:#697991;margin:6px 0}.notification-content small{font-size:10px;color:#94a0b2}.notification-row .button{padding:8px 10px;font-size:11px}
+.auth-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 15px
+}
+
+.auth-links button {
+    border: 0;
+    background: transparent;
+    color: #4169e1;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 0
+}
+
+.notification-list {
+    display: grid;
+    gap: 10px
+}
+
+.notification-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 17px;
+    border: 1px solid #e6ebf2;
+    border-radius: 12px;
+    background: #fff
+}
+
+.notification-row.is-read {
+    opacity: .72;
+    background: #fafbfd
+}
+
+.notification-symbol {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #fff0e8;
+    color: #d97706
+}
+
+.notification-symbol.insurance {
+    background: #fff1f1;
+    color: #dc4444
+}
+
+.notification-content {
+    flex: 1;
+    min-width: 0
+}
+
+.notification-content b {
+    font-size: 13px;
+    color: #20324f
+}
+
+.notification-content p {
+    font-size: 12px;
+    color: #697991;
+    margin: 6px 0
+}
+
+.notification-content small {
+    font-size: 10px;
+    color: #94a0b2
+}
+
+.notification-row .button {
+    padding: 8px 10px;
+    font-size: 11px
+}
+
+
+
+/* =========================================
+   MOTOVANCE RESPONSIVE SIDEBAR FIX
+   Desktop + Mobile Navigation
+========================================= */
+
+/* Desktop sidebar */
+@media (min-width: 761px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 246px;
+        height: 100vh;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+        transform: none;
+    }
+
+    .mobile-menu,
+    .mobile-close {
+        display: none !important;
+    }
+
+    .nav-label,
+    .nav-item,
+    .side-note,
+    .sidebar-bottom {
+        display: flex;
+    }
+
+    .main-area {
+        margin-left: 246px;
+    }
+}
+
+/* Mobile sidebar drawer */
+@media (max-width: 760px) {
+    .sidebar {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(290px, 85vw) !important;
+        height: 100dvh !important;
+        padding: 20px 16px !important;
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background: #20211f;
+        z-index: 10000;
+        transform: translateX(-105%);
+        transition: transform 0.28s ease;
+        box-shadow: none;
+        overscroll-behavior: contain;
+    }
+
+    .sidebar.nav-open {
+        transform: translateX(0) !important;
+        box-shadow: 12px 0 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Show all navigation links */
+    .nav-label {
+        display: block !important;
+        padding: 20px 12px 10px;
+    }
+
+    .nav-item {
+        display: flex !important;
+        width: 100%;
+        min-height: 46px;
+        height: auto;
+        flex-shrink: 0;
+        padding: 12px 13px;
+        margin-bottom: 5px;
+        font-size: 13px;
+        border-radius: 9px;
+    }
+
+    .brand {
+        display: flex !important;
+        align-items: center;
+        padding: 0 5px 22px !important;
+    }
+
+    .mobile-close {
+        display: grid !important;
+        place-items: center;
+        margin-left: auto;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 8px;
+        background: #414137;
+        color: white;
+    }
+
+    .side-note {
+        display: block !important;
+        margin-top: 20px;
+        flex-shrink: 0;
+    }
+
+    .sidebar-bottom {
+        display: flex !important;
+        flex-shrink: 0;
+        margin-top: 15px;
+    }
+
+    /* Hamburger button */
+    .mobile-menu {
+        display: grid !important;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border: 1px solid #dedbd1;
+        border-radius: 10px;
+        background: #fff;
+        color: #34352f;
+        cursor: pointer;
+    }
+
+    .main-area {
+        width: 100%;
+        margin-left: 0 !important;
+        padding: 18px 14px;
+    }
+
+    .topbar {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .topbar>div:nth-child(2) {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .topbar h1 {
+        font-size: 21px;
+    }
+
+    .subheading {
+        font-size: 11px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel {
+        max-width: 100%;
+    }
+
+    .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .modal {
+        width: 100%;
+    }
+}
+
+/* Small mobile screens */
+@media (max-width: 380px) {
+    .sidebar {
+        width: 85vw !important;
+    }
+
+    .main-area {
+        padding: 14px 10px;
+    }
+
+    .topbar h1 {
+        font-size: 19px;
+    }
+
+    .stats-grid {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+}
