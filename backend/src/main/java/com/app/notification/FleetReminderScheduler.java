@@ -8,25 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
-
-@Component
-public class FleetReminderScheduler {
-
-    private static final ZoneId ZONE = ZoneId.of("Asia/Kolkata");
-
-    private final VehicleRepository vehicles;
-    private final NotificationRepository notifications;
-    private final com.app.auth.AppUserRepository users;
-    private final MailDeliveryService mail;
-
-    public FleetReminderScheduler(
-            VehicleRepository vehicles,
-            NotificationRepository notifications,
-            com.app.auth.AppUserRepository users,
-            MailDeliveryService mail) {
-        this.vehicles = vehicles;
+import java
         this.notifications = notifications;
         this.users = users;
         this.mail = mail;

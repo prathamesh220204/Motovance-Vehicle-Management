@@ -3,24 +3,7 @@ package com.app.notification;
 import com.app.auth.AppUser;
 import com.app.auth.UserAccessService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-
-@RestController
-@RequestMapping("/api/notifications")
-@CrossOrigin(origins = {
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:5174",
-        "http://127.0.0.1:5174",
-        "http://localhost:4173",
-        "https://motovance-frontend.onrender.com"
-})
-public class NotificationController {
+import or
 
     private final NotificationRepository repo;
     private final UserAccessService access;
