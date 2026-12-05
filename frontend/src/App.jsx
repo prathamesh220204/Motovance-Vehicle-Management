@@ -96,6 +96,12 @@ export default function App() {
   const [resetCode, setResetCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [notifications, setNotifications] = useState([]);
+  const [notificationError, setNotificationError] = useState("");
+  const [browserAlertStatus, setBrowserAlertStatus] = useState(
+    typeof window === "undefined" || !("Notification" in window)
+      ? "unsupported"
+      : Notification.permission
+  );
 
   async function loadVehicles() {
     setLoading(true);
@@ -124,7 +130,68 @@ export default function App() {
     }
   }
   async function loadNotifications() {
-    try { const r = await apiFetch(NOTIFICATION_API); if (r.ok) { const rows = await r.json(); const previous = sessionStorage.getItem("motovance-notification-ids"); const known = previous ? new Set(JSON.parse(previous)) : null; if (known && "Notification" in window && Notification.permission === "granted") rows.filter(n => !n.read && !known.has(n.id)).forEach(n => new Notification(n.title, { body: n.message })); sessionStorage.setItem("motovance-notification-ids", JSON.stringify(rows.map(n => n.id))); setNotifications(rows); } } catch {}
+    try {
+      const response = await apiFetch(NOTIFICATION_API);
+      if (!response.ok) {
+        const message = response.status === 401
+          ? "Your session has expired. Please sign in again."
+          : `Could not load notifications (HTTP ${response.status}).`;
+        setNotificationError(message);
+        return;
+      }
+      const data = await response.json();
+      const rows = Array.isArray(data) ? data : [];
+      const previous = sessionStorage.getItem("motovance-notification-ids");
+      const known = previous ? new Set(JSON.parse(previous)) : null;
+      if (known && "Notification" in window && Notification.permission === "granted") {
+        rows.filter(item => !item.read && !known.has(item.id)).forEach(item => {
+          try { new Notification(item.title || "Motovance reminder", { body: item.message || "A fleet reminder needs your attention." }); } catch (error) { console.warn("Browser notification could not be displayed", error); }
+        });
+      }
+      sessionStorage.setItem("motovance-notification-ids", JSON.stringify(rows.map(item => item.id)));
+      setNotifications(rows);
+      setNotificationError("");
+    } catch (error) {
+      setNotificationError("Unable to connect to the notification service. Please try again.");
+      console.error("Notification loading failed:", error);
+    }
+  }
+
+  async function enableBrowserAlerts() {
+    if (!("Notification" in window)) {
+      setBrowserAlertStatus("unsupported");
+      setNotice("This browser does not support desktop notifications.");
+      return;
+    }
+    try {
+      let permission = Notification.permission;
+      if (permission === "default") permission = await Notification.requestPermission();
+      setBrowserAlertStatus(permission);
+      if (permission === "granted") {
+        new Notification("Motovance alerts enabled", { body: "You will see new fleet reminders while Motovance is open." });
+        setNotice("Browser alerts enabled successfully.");
+      } else if (permission === "denied") {
+        setNotice("Browser alerts are blocked. Allow notifications for this site in your browser site settings.");
+      } else {
+        setNotice("Browser alert permission was not granted.");
+      }
+    } catch (error) {
+      setNotice("Could not enable browser alerts. Check your browser permissions.");
+      console.error("Browser notification permission failed:", error);
+    }
+  }
+
+  async function checkNotificationsNow() {
+    try {
+      setNotificationError("");
+      const response = await apiFetch(`${NOTIFICATION_API}/check`, { method: "POST" });
+      if (!response.ok) throw new Error(`Reminder check failed (HTTP ${response.status}).`);
+      const result = await response.json();
+      setNotice(result.message || "Reminder check completed.");
+      await loadNotifications();
+    } catch (error) {
+      setNotificationError(error.message || "Could not check reminders. Please try again.");
+    }
   }
   async function markRead(id) {
     await apiFetch(`${NOTIFICATION_API}/${id}/read`, { method: "PUT" });
@@ -770,8 +837,11 @@ export default function App() {
         )}
         {page === "Notifications" && (
           <section className="panel page-panel">
-            <div className="panel-heading"><div><h2>Fleet notifications</h2><p>Automatic service and insurance reminders for your vehicles.</p></div><div className="panel-actions"><button className="button secondary" onClick={() => { if ("Notification" in window) Notification.requestPermission(); }}>Enable browser alerts</button><button className="button secondary" onClick={markAllRead}>Mark all as read</button></div></div>
-            {notifications.length === 0 ? <Empty title="You're all caught up" message="New service and insurance alerts will appear here automatically." action={loadNotifications} /> : <div className="notification-list">{notifications.map(n => <article className={`notification-row ${n.read ? "is-read" : ""}`} key={n.id}><span className={`notification-symbol ${n.type === "INSURANCE" ? "insurance" : "service"}`}>{n.type === "INSURANCE" ? <ShieldCheck size={19}/> : <Wrench size={19}/>}</span><div className="notification-content"><b>{n.title}</b><p>{n.message}</p><small>{n.createdAt ? new Date(n.createdAt).toLocaleString("en-IN") : ""} · {n.read ? "Read" : "Unread"}</small></div>{!n.read && <button className="button secondary" onClick={() => markRead(n.id)}>Mark read</button>}</article>)}</div>}
+            <div className="panel-heading"><div><h2>Fleet notifications</h2><p>Automatic service and insurance reminders for your vehicles.</p></div><div className="panel-actions"><button className="button secondary" onClick={enableBrowserAlerts}>{browserAlertStatus === "granted" ? "Browser alerts enabled" : "Enable browser alerts"}</button><button className="button secondary" onClick={markAllRead}>Mark all as read</button><button className="button secondary" onClick={checkNotificationsNow}>Check reminders now</button></div></div>
+            {browserAlertStatus === "denied" && <p className="notification-permission-note">Browser alerts are blocked for this site. Click the lock icon beside the website address, open Site settings, and allow Notifications.</p>}
+            {browserAlertStatus === "unsupported" && <p className="notification-permission-note">This browser does not support desktop notifications. You can still view alerts here.</p>}
+            {notificationError && <p className="notification-permission-note">{notificationError}</p>}
+            {notifications.length === 0 ? <Empty title="No reminders yet" message={vehicles.length === 0 ? "Add a vehicle with its insurance expiry date or next service date to start receiving reminders." : "No vehicle is currently inside a reminder window. Use Check reminders now to check your saved dates."} action={() => { if (vehicles.length === 0) setPage("Vehicles"); else checkNotificationsNow(); }} /> : <div className="notification-list">{notifications.map(n => <article className={`notification-row ${n.read ? "is-read" : ""}`} key={n.id}><span className={`notification-symbol ${n.type === "INSURANCE" ? "insurance" : "service"}`}>{n.type === "INSURANCE" ? <ShieldCheck size={19}/> : <Wrench size={19}/>}</span><div className="notification-content"><b>{n.title}</b><p>{n.message}</p><small>{n.createdAt ? new Date(n.createdAt).toLocaleString("en-IN") : ""} · {n.read ? "Read" : "Unread"}</small></div>{!n.read && <button className="button secondary" onClick={() => markRead(n.id)}>Mark read</button>}</article>)}</div>}
           </section>
         )}
         {!["Dashboard","Vehicles","Insurance","Service records","Notifications","Reports"].includes(page) && (
